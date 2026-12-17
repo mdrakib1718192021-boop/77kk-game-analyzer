@@ -23,9 +23,39 @@
 const K='77kk_rounds_v1',CK='77kk_range_checks_v2';let data=[],checks=[],range=10;const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function median(a){let b=a.slice().sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):0}
-function render(){let vals=data.slice(0,range).map(x=>x.m),all=data.map(x=>x.m);$('total').textContent=data.length;$('latest').textContent=data.length?data[0].m.toFixed(2)+'x':'—';$('avg').textContent=all.length?(all.reduce((s,x)=>s+x,0)/all.length).toFixed(2)+'x':'—';$('cnt').textContent=vals.length;$('med').textContent=vals.length?median(vals).toFixed(2)+'x':'—';$('low').textContent=vals.length?(100*vals.filter(x=>x<1.5).length/vals.length).toFixed(1)+'%':'—';$('high').textContent=vals.length?(100*vals.filter(x=>x>=2).length/vals.length).toFixed(1)+'%':'—';$('min').textContent=vals.length?Math.min(...vals).toFixed(2)+'x':'—';$('max').textContent=vals.length?Math.max(...vals).toFixed(2)+'x':'—';$('rangeNote').textContent=vals.length?'সর্বশেষ '+vals.length+' রাউন্ডের বর্ণনামূলক পরিসংখ্যান; পূর্বাভাস নয়।':'রাউন্ড যোগ করলে পরিসংখ্যান দেখা যাবে।';$('rows').innerHTML=data.length?data.map((x,i)=>'<tr><td>'+esc(x.id||'—')+'</td><td class="mult">'+x.m.toFixed(2)+'x</td><td>'+esc(new Date(x.t).toLocaleString())+'</td><td><button class="danger" data-i="'+i+'" style="padding:6px 9px">মুছুন</button></td></tr>').join(''):'<tr><td colspan="4" class="empty">এখনো কোনো রাউন্ড নেই</td></tr>';$('checks').innerHTML=checks.length?checks.map(x=>'<tr><td>'+x.lo.toFixed(2)+'x – '+x.hi.toFixed(2)+'x</td><td>'+x.actual.toFixed(2)+'x</td><td class="'+(x.hit?'good':'')+'">'+(x.hit?'মিলেছে':'মেলেনি')+'</td><td>'+esc(new Date(x.t).toLocaleString())+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">এখনো কোনো পরীক্ষা নেই</td></tr>';$('accuracy').textContent=checks.length?(100*checks.filter(x=>x.hit).length/checks.length).toFixed(1)+'%':'—';$('checkMsg').textContent=checks.length?'মোট '+checks.length+'টি রেঞ্জ পরীক্ষা; মিলেছে '+checks.filter(x=>x.hit).length+'টি।':'এখনো কোনো রেঞ্জ যাচাই করা হয়নি।';document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('active',+b.dataset.n===range))}
+function render(){let vals=data.slice(0,range).map(x=>x.m),all=data.map(x=>x.m);$('total').textContent=data.length;$('latest').textContent=data.length?data[0].m.toFixed(2)+'x':'—';$('avg').textContent=all.length?(all.reduce((s,x)=>s+x,0)/all.length).toFixed(2)+'x':'—';$('cnt').textContent=vals.length;$('med').textContent=vals.length?median(vals).toFixed(2)+'x':'—';$('low').textContent=vals.length?(100*vals.filter(x=>x<1.5).length/vals.length).toFixed(1)+'%':'—';$('high').textContent=vals.length?(100*vals.filter(x=>x>=2).length/vals.length).toFixed(1)+'%':'—';$('min').textContent=vals.length?Math.min(...vals).toFixed(2)+'x':'—';$('max').textContent=vals.length?Math.max(...vals).toFixed(2)+'x':'—';$('rangeNote').textContent=vals.length?'সর্বশেষ '+vals.length+' রাউন্ডের বর্ণনামূলক পরিসংখ্যান; পূর্বাভাস নয়।':'রাউন্ড যোগ করলে পরিসংখ্যান দেখা যাবে।';$('rows').innerHTML=data.length?data.map((x,i)=>'<tr><td>'+esc(x.id||'—')+'</td><td class="mult">'+x.m.toFixed(2)+'x</td><td>'+esc(x.t?new Date(x.t).toLocaleString():'সময় যাচাই বাকি')+'</td><td><button class="danger" data-i="'+i+'" style="padding:6px 9px">মুছুন</button></td></tr>').join(''):'<tr><td colspan="4" class="empty">এখনো কোনো রাউন্ড নেই</td></tr>';$('checks').innerHTML=checks.length?checks.map(x=>'<tr><td>'+x.lo.toFixed(2)+'x – '+x.hi.toFixed(2)+'x</td><td>'+x.actual.toFixed(2)+'x</td><td class="'+(x.hit?'good':'')+'">'+(x.hit?'মিলেছে':'মেলেনি')+'</td><td>'+esc(new Date(x.t).toLocaleString())+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">এখনো কোনো পরীক্ষা নেই</td></tr>';$('accuracy').textContent=checks.length?(100*checks.filter(x=>x.hit).length/checks.length).toFixed(1)+'%':'—';$('checkMsg').textContent=checks.length?'মোট '+checks.length+'টি রেঞ্জ পরীক্ষা; মিলেছে '+checks.filter(x=>x.hit).length+'টি।':'এখনো কোনো রেঞ্জ যাচাই করা হয়নি।';document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('active',+b.dataset.n===range))}
 function save(){localStorage.setItem(K,JSON.stringify(data));localStorage.setItem(CK,JSON.stringify(checks));render()}
-try{data=JSON.parse(localStorage.getItem(K)||'[]');if(!Array.isArray(data))data=[]}catch{data=[]}try{checks=JSON.parse(localStorage.getItem(CK)||'[]');if(!Array.isArray(checks))checks=[]}catch{checks=[]}render();
+try{data=JSON.parse(localStorage.getItem(K)||'[]');if(!Array.isArray(data))data=[]}catch{data=[]}
+const SEED_KEY='77kk_user_history_20_imported';
+const suppliedRounds=[
+{id:'3394450',m:6.27,t:'2026-12-17T13:35:20.000Z'},
+{id:'3394459',m:1.57,t:null},
+{id:'3394468',m:3.77,t:'2026-12-17T13:42:45.000Z'},
+{id:'3394476',m:1.87,t:'2026-12-17T13:45:16.000Z'},
+{id:'3394484',m:1.07,t:'2026-12-17T13:47:52.000Z'},
+{id:'3394497',m:1.46,t:'2026-12-17T13:52:16.000Z'},
+{id:'3394504',m:1.05,t:'2026-12-17T13:54:28.000Z'},
+{id:'3394509',m:1.01,t:'2026-12-17T13:55:37.000Z'},
+{id:'3394503',m:1.23,t:'2026-12-17T13:54:17.000Z'},
+{id:'3394518',m:1.11,t:'2026-12-17T13:58:07.000Z'},
+{id:'3394525',m:1.09,t:'2026-12-17T14:00:04.000Z'},
+{id:'3394529',m:1.50,t:'2026-12-17T14:01:06.000Z'},
+{id:'3394533',m:2.00,t:'2026-12-17T14:02:00.000Z'},
+{id:'3394535',m:2.19,t:'2026-12-17T14:03:19.000Z'},
+{id:'3394539',m:2.68,t:'2026-12-17T14:04:19.000Z'},
+{id:'3394542',m:1.98,t:'2026-12-17T14:05:15.000Z'},
+{id:'3394545',m:1.00,t:'2026-12-17T14:07:12.000Z'},
+{id:'3394548',m:1.95,t:'2026-12-17T14:08:17.000Z'},
+{id:'3394549',m:46.45,t:'2026-12-17T14:08:33.000Z'},
+{id:'3394544',m:86.01,t:'2026-12-17T14:06:10.000Z'}
+];
+if(!localStorage.getItem(SEED_KEY)){
+ const seen=new Set(data.map(x=>String(x.id||'')));
+ suppliedRounds.forEach(x=>{if(!seen.has(x.id))data.push({...x,source:'user-provided-history'});});
+ data.sort((a,b)=>{if(!a.t)return 1;if(!b.t)return -1;return new Date(b.t)-new Date(a.t)});
+ localStorage.setItem(K,JSON.stringify(data));
+ localStorage.setItem(SEED_KEY,'yes');
+}try{checks=JSON.parse(localStorage.getItem(CK)||'[]');if(!Array.isArray(checks))checks=[]}catch{checks=[]}render();
 $('form').onsubmit=e=>{e.preventDefault();let m=Number($('mul').value),id=$('rid').value.trim();if(!Number.isFinite(m)||m<1)return alert('Multiplier কমপক্ষে 1.00 হতে হবে।');if(id&&data.some(x=>x.id===id))return alert('এই Round ID আগে যোগ করা হয়েছে।');data.unshift({id:id,m:m,t:$('time').value?new Date($('time').value).toISOString():new Date().toISOString()});save();e.target.reset()};
 $('ranges').onclick=e=>{let b=e.target.closest('[data-n]');if(b){range=+b.dataset.n;render()}};
 $('rows').onclick=e=>{let b=e.target.closest('[data-i]');if(b&&confirm('এই রাউন্ড মুছবেন?')){data.splice(+b.dataset.i,1);save()}};
